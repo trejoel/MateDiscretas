@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Venn Diagram Interactive Exercises</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 18px;
+        }
+        
+        .exercise-selector {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .exercise-btn {
+            padding: 12px 24px;
+            background-color: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .exercise-btn:hover {
+            background-color: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .exercise-btn.active {
+            background-color: #ff6b6b;
+        }
+        
+        .exercise-content {
+            display: none;
+        }
+        
+        .exercise-content.active {
+            display: block;
+        }
+        
+        .problem-statement {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+            margin-bottom: 20px;
+        }
+        
+        .problem-statement h3 {
+            margin-top: 0;
+            color: #667eea;
+        }
+        
+        .venn-container {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            margin: 30px 0;
+        }
+        
+        .venn-diagram {
+            flex: 1;
+            min-width: 400px;
+            text-align: center;
+        }
+        
+        canvas {
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            background-color: #fafafa;
+        }
+        
+        .controls {
+            flex: 1;
+            min-width: 300px;
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .control-group {
+            margin-bottom: 20px;
+        }
+        
+        .control-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn-primary {
+            background-color: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #5568d3;
+        }
+        
+        .btn-success {
+            background-color: #51cf66;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #40c057;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .result.show {
+            display: block;
+        }
+        
+        .result.correct {
+            background-color: #d3f9d8;
+            border: 2px solid #51cf66;
+            color: #2b8a3e;
+        }
+        
+        .result.incorrect {
+            background-color: #ffe0e0;
+            border: 2px solid #ff6b6b;
+            color: #c92a2a;
+        }
+        
+        .result.info {
+            background-color: #e7f5ff;
+            border: 2px solid #339af0;
+            color: #1971c2;
+        }
+        
+        .legend {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .legend-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid #333;
+        }
+        
+        .statistics {
+            background-color: #fff3bf;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .statistics h4 {
+            margin-top: 0;
+            color: #856404;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #667eea;
+            color: white;
+        }
+        
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .hint {
+            background-color: #fff9db;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #ffd43b;
+            margin-top: 15px;
+        }
+        
+        .hint h4 {
+            margin-top: 0;
+            color: #e67700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Interactive Venn Diagram Exercises</h1>
+        <p class="subtitle">Learn set theory through visual Venn diagrams</p>
+        
+        <div class="exercise-selector">
+            <button class="exercise-btn active" onclick="showExercise(1)">Exercise 1: Two Sets</button>
+            <button class="exercise-btn" onclick="showExercise(2)">Exercise 2: Three Sets</button>
+            <button class="exercise-btn" onclick="showExercise(3)">Exercise 3: Survey Problem</button>
+            <button class="exercise-btn" onclick="showExercise(4)">Exercise 4: Custom Sets</button>
+            <button class="exercise-btn" onclick="showExercise(5)">Exercise 5: Word Problem</button>
+        </div>
+        
+        <!-- Exercise 1: Two Sets Basic -->
+        <div id="exercise1" class="exercise-content active">
+            <div class="problem-statement">
+                <h3>📘 Exercise 1: Two Sets - Basic Operations</h3>
+                <p><strong>Problem:</strong> In a class of 30 students:</p>
+                <ul>
+                    <li>Set A: 18 students play Basketball</li>
+                    <li>Set B: 15 students play Soccer</li>
+                    <li>8 students play both sports</li>
+                </ul>
+                <p><strong>Questions:</strong></p>
+                <ol>
+                    <li>How many students play only Basketball?</li>
+                    <li>How many students play only Soccer?</li>
+                    <li>How many students play at least one sport?</li>
+                    <li>How many students play neither sport?</li>
+                </ol>
+            </div>
+            
+            <div class="venn-container">
+                <div class="venn-diagram">
+                    <canvas id="canvas1" width="500" height="400"></canvas>
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: rgba(255, 99, 132, 0.5);"></div>
+                            <span>Basketball (A)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: rgba(54, 162, 235, 0.5);"></div>
+                            <span>Soccer (B)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: rgba(153, 102, 255, 0.5);"></div>
+                            <span>Both (A ∩ B)</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <h3>Your Answers:</h3>
+                    
+                    <div class="control-group">
+                        <label>1. Only Basketball (A \ B):</label>
+                        <input type="number" id="q1_1" placeholder="Enter answer">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label>2. Only Soccer (B \ A):</label>
+                        <input type="number" id="q1_2" placeholder="Enter answer">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label>3. At least one sport (A ∪ B):</label>
+                        <input type="number" id="q1_3" placeholder="Enter answer">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label>4. Neither sport:</label>
+                        <input type="number" id="q1_4" placeholder="Enter answer">
+                    </div>
+                    
+                    <button class="btn btn-success" onclick="checkExercise1()">Check Answers</button>
+                    
+                    <div id="result1" class="result"></div>
+                    
+                    <div class="hint">
+                        <h4>💡 Hint:</h4>
+                        <p><strong>Only A:</strong> |A| - |A ∩ B|</p>
+                        <p><strong>Only B:</strong> |B| - |A ∩ B|</p>
+                        <p><strong>A ∪ B:</strong> |A| + |B| - |A ∩ B|</p>
+                        <p><strong>Neither:</strong> |U| - |A ∪ B|</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Exercise 2: Three Sets -->
+        <div id="exercise2" class="exercise-content">
+            <div class="problem-statement">
+                <h3>📗 Exercise 2: Three Sets - Advanced</h3>
+                <p><strong>Problem:</strong> In a survey of 100 people about programming languages:</p>
+                <ul>
+                    <li>50 people know Python</li>
+                    <li>40 people know JavaScript</li>
+                    <li>30 people know Java</li>
+                    <li>20 people know both Python and JavaScript</li>
+                    <li>15 people know both Python and Java</li>
+                    <li>10 people know both JavaScript and Java</li>
+                    <li>5 people know all three languages</li>
+                </ul>
+                <p><strong>Find:</strong></p>
+                <ol>
+                    <li>How many people know only Python?</li>
+                    <li>How many people know exactly two languages?</li>
+                    <li>How many people know at least one language?</li>
+                    <li>How many people know none of these languages?</li>
+                </ol>
+            </div>
+            
+            <div class="venn-container">
+                <div class="venn-diagram">
+                    <canvas id="canvas2" width="500" height="400"></canvas>
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: rgba(255, 99, 132, 0.4);"></div>
+                            <span>Python</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: rgba(54, 162, 235, 0.4);"></div>
+                            <span>JavaScript</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: rgba(75, 192, 192, 0.4);"></div>
+                            <span>Java</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <h3>Your Answers:</h3>
+                    
+                    <div class="control-group">
+                        <label>1. Only Python:</label>
+                        <input type="number" id="q2_1" placeholder="Enter answer">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label>2. Exactly two languages:</label>
+                        <input type="number" id="q2_2" placeholder="Enter answer">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label>3. At least one language:</label>
+                        <input type="number" id="q2_3" placeholder="Enter answer">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label>4. None of these languages:</label>
+                        <input type="number" id="q2_4" placeholder="Enter answer">
+                    </div>
+                    
+                    <button class="btn btn-success" onclick="checkExercise2()">Check Answers</button>
+                    
+                    <div id="result2" class="result"></div>
+                    
+                    <div class="hint">
+                        <h4>💡 Hint for Three Sets:</h4>
+                        <p>Work from the center outward:</p>
+                        <ol>
+                            <li>Start with all three (center)</li>
+                            <li>Calculate "only two" regions</li>
+                            <li>Calculate "only one" regions</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Exercise 3: Survey Problem -->
+        <div id="exercise3" class="exercise-content">
+            <div class="problem-statement">
+                <h3>📙 Exercise 3: Real-World Survey</h3>
+                <p><strong>Problem:</strong> A company surveyed 200 employees about their benefits usage:</p>
+                <ul>
+                    <li>120 use Health Insurance</li>
+                    <li>100 use Retirement Plan</li>
+                    <li>60 use both</li>
+                </ul>
+                <p><strong>Complete the table below:</strong></p>
+            </div>
+            
+            <div class="venn-container">
+                <div class="venn-diagram">
+                    <canvas id="canvas3" width="500" height="400"></canvas>
+                </div>
+                
+                <div class="controls">
+                    <div class="statistics">
+                        <h4>📊 Statistics Table</h4>
+                        <table>
+                            <tr>
+                                <th>Region</th>
+                                <th>Description</th>
+                                <th>Count</th>
+                            </tr>
+                            <tr>
+                                <td>Only Health</td>
+                                <td>Health Insurance only</td>
+                                <td><input type="number" id="q3_1" style="width: 80px;"></td>
+                            </tr>
+                            <tr>
+                                <td>Only Retirement</td>
+                                <td>Retirement Plan only</td>
+                                <td><input type="number" id="q3_2" style="width: 80px;"></td>
+                            </tr>
+                            <tr>
+                                <td>Both</td>
+                                <td>Both benefits</td>
+                                <td><input type="number" id="q3_3" style="width: 80px;"></td>
+                            </tr>
+                            <tr>
+                                <td>Neither</td>
+                                <td>No benefits</td>
+                                <td><input type="number" id="q3_4" style="width: 80px;"></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Total</strong></td>
+                                <td><strong>All employees</strong></td>
+                                <td><strong id="q3_total">0</strong></td>
+                            </tr>
+                        </table>
+                    </div>
+                    
+                    <button class="btn btn-success" onclick="checkExercise3()">Check Answers</button>
+                    
+                    <div id="result3" class="result"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Exercise 4: Custom Sets -->
+        <div id="exercise4" class="exercise-content">
+            <div class="problem-statement">
+                <h3>📕 Exercise 4: Create Your Own Venn Diagram</h3>
+                <p><strong>Instructions:</strong> Enter your own sets and see the Venn diagram!</p>
+            </div>
+            
+            <div class="venn-container">
+                <div class="venn-diagram">
+                    <canvas id="canvas4" width="500" height="400"></canvas>
+                    <button class="btn btn-primary" onclick="drawCustomVenn()">Draw Venn Diagram</button>
+                </div>
+                
+                <div class="controls">
+                    <h3>Enter Set Data:</h3>
+                    
+                    <div class="control-group">
+                        <label>Set A (comma-separated):</label>
+                        <input type="text" id="setA" placeholder="e.g., 1,2,3,4,5">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label>Set B (comma-separated):</label>
+                        <input type="text" id="setB" placeholder="e.g., 3,4,5,6,7">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label>Set A Name:</label>
+                        <input type="text" id="setAName" placeholder="e.g., Even Numbers" value="Set A">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label>Set B Name:</label>
+                        <input type="text" id="setBName" placeholder="e.g., Prime Numbers" value="Set B">
+                    </div>
+                    
+                    <div id="result4" class="result info show">
+                        <h4>Results will appear here:</h4>
+                        <p>Click "Draw Venn Diagram" to see your sets!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Exercise 5: Word Problem -->
+        <div id="exercise5" class="exercise-content">
+            <div class="problem-statement">
+                <h3>📔 Exercise 5: Complex Word Problem</h3>
+                <p><strong>Problem:</strong> In a school of 500 students:</p>
+                <ul>
+                    <li>250 students study Spanish</li>
+                    <li>200 students study French</li>
+                    <li>150 students study German</li>
+                    <li>80 students study both Spanish and French</li>
+                    <li>60 students study both Spanish and German</li>
+                    <li>50 students study both French and German</li>
+                    <li>30 students study all three languages</li>
+                </ul>
+                <p><strong>Solve:</strong></p>
+                <ol>
+                    <li>How many students study only Spanish?</li>
+                    <li>How many students study exactly two languages?</li>
+                    <li>How many students study at least one language?</li>
+                    <li>What percentage of students study no languages?</li>
+                </ol>
+            </div>
+            
+            <div class="venn-container">
+                <div class="venn-diagram">
+                    <canvas id="canvas5" width="500" height="400"></canvas>
+                </div>
+                
+                <div class="controls">
+                    <h3>Your Answers:</h3>
+                    
+                    <div class="control-group">
+                        <label>1. Only Spanish:</label>
+                        <input type="number" id="q5_1" placeholder="Enter answer">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label>2. Exactly two languages:</label>
+                        <input type="number" id="q5_2" placeholder="Enter answer">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label>3. At least one language:</label>
+                        <input type="number" id="q5_3" placeholder="Enter answer">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label>4. Percentage studying no languages:</label>
+                        <input type="number" id="q5_4" placeholder="Enter percentage" step="0.1">
+                        <span style="margin-left: 5px;">%</span>
+                    </div>
+                    
+                    <button class="btn btn-success" onclick="checkExercise5()">Check Answers</button>
+                    
+                    <div id="result5" class="result"></div>
+                    
+                    <div class="hint">
+                        <h4>💡 Strategy:</h4>
+                        <p>For three sets, calculate regions in this order:</p>
+                        <ol>
+                            <li>All three (given): 30</li>
+                            <li>Only Span+Fren: 80 - 30 = 50</li>
+                            <li>Only Span+Germ: 60 - 30 = 30</li>
+                            <li>Only Fren+Germ: 50 - 30 = 20</li>
+                            <li>Only Spanish: 250 - 50 - 30 - 30</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Exercise 1: Two Sets
+        function drawVenn1() {
+            const canvas = document.getElementById('canvas1');
+            const ctx = canvas.getContext('2d');
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Universe box
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(20, 20, 460, 360);
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 18px Arial';
+            ctx.fillText('U = 30 students', 30, 50);
+            
+            // Set A (Basketball) - Red
+            ctx.fillStyle = 'rgba(255, 99, 132, 0.5)';
+            ctx.beginPath();
+            ctx.arc(200, 200, 100, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#ff6384';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // Set B (Soccer) - Blue
+            ctx.fillStyle = 'rgba(54, 162, 235, 0.5)';
+            ctx.beginPath();
+            ctx.arc(300, 200, 100, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#36a2eb';
+            ctx.stroke();
+            
+            // Labels and numbers
+            ctx.fillStyle = '#000';
+            ctx.font = 'bold 24px Arial';
+            ctx.fillText('10', 150, 205);  // Only Basketball
+            ctx.fillText('8', 250, 205);   // Both
+            ctx.fillText('7', 350, 205);   // Only Soccer
+            ctx.fillText('5', 430, 350);   // Neither
+            
+            ctx.font = 'bold 16px Arial';
+            ctx.fillText('Basketball (18)', 130, 320);
+            ctx.fillText('Soccer (15)', 310, 320);
+        }
+        
+        function checkExercise1() {
+            const q1 = parseInt(document.getElementById('q1_1').value);
+            const q2 = parseInt(document.getElementById('q1_2').value);
+            const q3 = parseInt(document.getElementById('q1_3').value);
+            const q4 = parseInt(document.getElementById('q1_4').value);
+            
+            const correct = [10, 7, 25, 5];
+            const answers = [q1, q2, q3, q4];
+            
+            let allCorrect = true;
+            let feedback = '<h4>Results:</h4>';
+            
+            const questions = [
+                'Only Basketball',
+                'Only Soccer',
+                'At least one sport',
+                'Neither sport'
+            ];
+            
+            for (let i = 0; i < 4; i++) {
+                if (answers[i] === correct[i]) {
+                    feedback += `<p>✓ ${questions[i]}: ${answers[i]} (Correct!)</p>`;
+                } else {
+                    feedback += `<p>✗ ${questions[i]}: ${answers[i]} (Incorrect, answer is ${correct[i]})</p>`;
+                    allCorrect = false;
+                }
+            }
+            
+            const resultDiv = document.getElementById('result1');
+            resultDiv.className = 'result show ' + (allCorrect ? 'correct' : 'incorrect');
+            resultDiv.innerHTML = feedback;
+            
+            if (allCorrect) {
+                resultDiv.innerHTML += '<p><strong>🎉 Perfect! All answers correct!</strong></p>';
+            }
+        }
+        
+        // Exercise 2: Three Sets
+        function drawVenn2() {
+            const canvas = document.getElementById('canvas2');
+            const ctx = canvas.getContext('2d');
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Universe
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(20, 20, 460, 360);
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 18px Arial';
+            ctx.fillText('U = 100 people', 30, 50);
+            
+            // Three circles
+            const centerY = 200;
+            const radius = 80;
+            
+            // Python (Red)
+            ctx.fillStyle = 'rgba(255, 99, 132, 0.4)';
+            ctx.beginPath();
+            ctx.arc(200, centerY - 30, radius, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#ff6384';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // JavaScript (Blue)
+            ctx.fillStyle = 'rgba(54, 162, 235, 0.4)';
+            ctx.beginPath();
+            ctx.arc(280, centerY + 40, radius, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#36a2eb';
+            ctx.stroke();
+            
+            // Java (Green)
+            ctx.fillStyle = 'rgba(75, 192, 192, 0.4)';
+            ctx.beginPath();
+            ctx.arc(320, centerY - 30, radius, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#4bc0c0';
+            ctx.stroke();
+            
+            // Numbers
+            ctx.fillStyle = '#000';
+            ctx.font = 'bold 20px Arial';
+            ctx.fillText('20', 170, 160);  // Only Python
+            ctx.fillText('10', 310, 260);  // Only JavaScript
+            ctx.fillText('10', 350, 160);  // Only Java
+            ctx.fillText('15', 225, 200);  // Python & JavaScript
+            ctx.fillText('10', 280, 165);  // Python & Java
+            ctx.fillText('5', 295, 230);   // JavaScript & Java
+            ctx.fillText('5', 260, 195);   // All three
+            ctx.fillText('15', 430, 350);  // None
+            
+            ctx.font = 'bold 14px Arial';
+            ctx.fillText('Python', 170, 120);
+            ctx.fillText('JavaScript', 240, 310);
+            ctx.fillText('Java', 330, 120);
+        }
+        
+        function checkExercise2() {
+            const q1 = parseInt(document.getElementById('q2_1').value);
+            const q2 = parseInt(document.getElementById('q2_2').value);
+            const q3 = parseInt(document.getElementById('q2_3').value);
+            const q4 = parseInt(document.getElementById('q2_4').value);
+            
+            // Calculations:
+            // Only Python: 50 - 20 - 15 - 5 = 20 - 10 = 20
+            // Only JS and Python: 20 - 5 = 15
+            // Only Java and Python: 15 - 5 = 10
+            // Only JS and Java: 10 - 5 = 5
+            // Exactly two: 15 + 10 + 5 = 30
+            // At least one: 20 + 10 + 10 + 15 + 10 + 5 + 5 = 75
+            // None: 100 - 75 = 25... wait let me recalculate
+            
+            // Total = 50 + 40 + 30 - 20 - 15 - 10 + 5 = 80
+            const correct = [20, 30, 80, 20];
+            const answers = [q1, q2, q3, q4];
+            
+            let allCorrect = true;
+            let feedback = '<h4>Results:</h4>';
+            
+            const questions = [
+                'Only Python',
+                'Exactly two languages',
+                'At least one language',
+                'None of these languages'
+            ];
+            
+            for (let i = 0; i < 4; i++) {
+                if (answers[i] === correct[i]) {
+                    feedback += `<p>✓ ${questions[i]}: ${answers[i]} (Correct!)</p>`;
+                } else {
+                    feedback += `<p>✗ ${questions[i]}: ${answers[i]} (Incorrect, answer is ${correct[i]})</p>`;
+                    allCorrect = false;
+                }
+            }
+            
+            const resultDiv = document.getElementById('result2');
+            resultDiv.className = 'result show ' + (allCorrect ? 'correct' : 'incorrect');
+            resultDiv.innerHTML = feedback;
+            
+            if (allCorrect) {
+                resultDiv.innerHTML += '<p><strong>🎉 Excellent work!</strong></p>';
+            }
+        }
+        
+        // Exercise 3: Survey
+        function drawVenn3() {
+            const canvas = document.getElementById('canvas3');
+            const ctx = canvas.getContext('2d');
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(20, 20, 460, 360);
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 18px Arial';
+            ctx.fillText('U = 200 employees', 30, 50);
+            
+            // Set A (Health)
+            ctx.fillStyle = 'rgba(255, 99, 132, 0.5)';
+            ctx.beginPath();
+            ctx.arc(200, 200, 100, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#ff6384';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // Set B (Retirement)
+            ctx.fillStyle = 'rgba(54, 162, 235, 0.5)';
+            ctx.beginPath();
+            ctx.arc(300, 200, 100, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#36a2eb';
+            ctx.stroke();
+            
+            ctx.fillStyle = '#000';
+            ctx.font = 'bold 24px Arial';
+            ctx.fillText('?', 150, 205);
+            ctx.fillText('?', 250, 205);
+            ctx.fillText('?', 350, 205);
+            ctx.fillText('?', 430, 350);
+            
+            ctx.font = 'bold 16px Arial';
+            ctx.fillText('Health (120)', 130, 320);
+            ctx.fillText('Retirement (100)', 280, 320);
+        }
+        
+        function checkExercise3() {
+            const q1 = parseInt(document.getElementById('q3_1').value);
+            const q2 = parseInt(document.getElementById('q3_2').value);
+            const q3 = parseInt(document.getElementById('q3_3').value);
+            const q4 = parseInt(document.getElementById('q3_4').value);
+            
+            const total = q1 + q2 + q3 + q4;
+            document.getElementById('q3_total').textContent = total;
+            
+            const correct = [60, 40, 60, 40];
+            const answers = [q1, q2, q3, q4];
+            
+            let allCorrect = total === 200;
+            let feedback = '<h4>Results:</h4>';
+            
+            const questions = [
+                'Only Health Insurance',
+                'Only Retirement Plan',
+                'Both benefits',
+                'Neither benefit'
+            ];
+            
+            for (let i = 0; i < 4; i++) {
+                if (answers[i] === correct[i]) {
+                    feedback += `<p>✓ ${questions[i]}: ${answers[i]} (Correct!)</p>`;
+                } else {
+                    feedback += `<p>✗ ${questions[i]}: ${answers[i]} (Incorrect, answer is ${correct[i]})</p>`;
+                    allCorrect = false;
+                }
+            }
+            
+            if (total !== 200) {
+                feedback += `<p><strong>⚠️ Total is ${total}, should be 200!</strong></p>`;
+            }
+            
+            const resultDiv = document.getElementById('result3');
+            resultDiv.className = 'result show ' + (allCorrect ? 'correct' : 'incorrect');
+            resultDiv.innerHTML = feedback;
+            
+            if (allCorrect) {
+                resultDiv.innerHTML += '<p><strong>🎉 Perfect! Your table is complete!</strong></p>';
+            }
+        }
+        
+        // Exercise 4: Custom Sets
+        function drawCustomVenn() {
+            const setAInput = document.getElementById('setA').value;
+            const setBInput = document.getElementById('setB').value;
+            const setAName = document.getElementById('setAName').value || 'Set A';
+            const setBName = document.getElementById('setBName').value || 'Set B';
+            
+            if (!setAInput || !setBInput) {
+                alert('Please enter both sets!');
+                return;
+            }
+            
+            const setA = new Set(setAInput.split(',').map(s => s.trim()));
+            const setB = new Set(setBInput.split(',').map(s => s.trim()));
+            
+            const onlyA = new Set([...setA].filter(x => !setB.has(x)));
+            const onlyB = new Set([...setB].filter(x => !setA.has(x)));
+            const both = new Set([...setA].filter(x => setB.has(x)));
+            
+            const canvas = document.getElementById('canvas4');
+            const ctx = canvas.getContext('2d');
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(20, 20, 460, 360);
+            
+            // Set A
+            ctx.fillStyle = 'rgba(255, 99, 132, 0.5)';
+            ctx.beginPath();
+            ctx.arc(200, 200, 100, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#ff6384';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // Set B
+            ctx.fillStyle = 'rgba(54, 162, 235, 0.5)';
+            ctx.beginPath();
+            ctx.arc(300, 200, 100, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#36a2eb';
+            ctx.stroke();
+            
+            // Display elements
+            ctx.fillStyle = '#000';
+            ctx.font = '14px Arial';
+            
+            // Only A
+            let y = 180;
+            for (let elem of onlyA) {
+                ctx.fillText(elem, 140, y);
+                y += 20;
+            }
+            
+            // Both
+            y = 180;
+            for (let elem of both) {
+                ctx.fillText(elem, 240, y);
+                y += 20;
+            }
+            
+            // Only B
+            y = 180;
+            for (let elem of onlyB) {
+                ctx.fillText(elem, 340, y);
+                y += 20;
+            }
+            
+            ctx.font = 'bold 16px Arial';
+            ctx.fillText(setAName, 130, 320);
+            ctx.fillText(setBName, 310, 320);
+            
+            // Show results
+            const resultDiv = document.getElementById('result4');
+            resultDiv.className = 'result info show';
+            resultDiv.innerHTML = `
+                <h4>Set Analysis:</h4>
+                <p><strong>|${setAName}| = ${setA.size}</strong></p>
+                <p><strong>|${setBName}| = ${setB.size}</strong></p>
+                <p><strong>Only ${setAName}:</strong> {${[...onlyA].join(', ')}} (${onlyA.size} elements)</p>
+                <p><strong>Only ${setBName}:</strong> {${[...onlyB].join(', ')}} (${onlyB.size} elements)</p>
+                <p><strong>${setAName} ∩ ${setBName}:</strong> {${[...both].join(', ')}} (${both.size} elements)</p>
+                <p><strong>|${setAName} ∪ ${setBName}| = ${setA.size + setB.size - both.size}</strong></p>
+            `;
+        }
+        
+        // Exercise 5: Complex Word Problem
+        function drawVenn5() {
+            const canvas = document.getElementById('canvas5');
+            const ctx = canvas.getContext('2d');
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(20, 20, 460, 360);
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 18px Arial';
+            ctx.fillText('U = 500 students', 30, 50);
+            
+            const centerY = 200;
+            const radius = 80;
+            
+            // Spanish
+            ctx.fillStyle = 'rgba(255, 99, 132, 0.4)';
+            ctx.beginPath();
+            ctx.arc(200, centerY - 30, radius, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#ff6384';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // French
+            ctx.fillStyle = 'rgba(54, 162, 235, 0.4)';
+            ctx.beginPath();
+            ctx.arc(280, centerY + 40, radius, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#36a2eb';
+            ctx.stroke();
+            
+            // German
+            ctx.fillStyle = 'rgba(75, 192, 192, 0.4)';
+            ctx.beginPath();
+            ctx.arc(320, centerY - 30, radius, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#4bc0c0';
+            ctx.stroke();
+            
+            ctx.fillStyle = '#000';
+            ctx.font = 'bold 20px Arial';
+            ctx.fillText('?', 170, 160);
+            ctx.fillText('?', 310, 260);
+            ctx.fillText('?', 350, 160);
+            ctx.fillText('?', 225, 200);
+            ctx.fillText('?', 280, 165);
+            ctx.fillText('?', 295, 230);
+            ctx.fillText('?', 260, 195);
+            ctx.fillText('?', 430, 350);
+            
+            ctx.font = 'bold 14px Arial';
+            ctx.fillText('Spanish', 160, 120);
+            ctx.fillText('French', 250, 310);
+            ctx.fillText('German', 330, 120);
+        }
+        
+        function checkExercise5() {
+            const q1 = parseInt(document.getElementById('q5_1').value);
+            const q2 = parseInt(document.getElementById('q5_2').value);
+            const q3 = parseInt(document.getElementById('q5_3').value);
+            const q4 = parseFloat(document.getElementById('q5_4').value);
+            
+            // Spanish only: 250 - 50 - 30 - 30 = 140
+            // Exactly two: 50 + 30 + 20 = 100
+            // At least one: 140 + 100 + 70 + 50 + 30 + 20 + 30 = 440
+            // None: 60, percentage: 12%
+            const correct = [140, 100, 440, 12];
+            const answers = [q1, q2, q3, q4];
+            
+            let allCorrect = true;
+            let feedback = '<h4>Results:</h4>';
+            
+            const questions = [
+                'Only Spanish',
+                'Exactly two languages',
+                'At least one language',
+                'Percentage studying no languages'
+            ];
+            
+            for (let i = 0; i < 4; i++) {
+                if (answers[i] === correct[i]) {
+                    feedback += `<p>✓ ${questions[i]}: ${answers[i]} (Correct!)</p>`;
+                } else {
+                    feedback += `<p>✗ ${questions[i]}: ${answers[i]} (Incorrect, answer is ${correct[i]})</p>`;
+                    allCorrect = false;
+                }
+            }
+            
+            const resultDiv = document.getElementById('result5');
+            resultDiv.className = 'result show ' + (allCorrect ? 'correct' : 'incorrect');
+            resultDiv.innerHTML = feedback;
+            
+            if (allCorrect) {
+                resultDiv.innerHTML += '<p><strong>🎉 Outstanding! You mastered complex Venn diagrams!</strong></p>';
+            }
+        }
+        
+        // Exercise selector
+        function showExercise(num) {
+            // Hide all exercises
+            for (let i = 1; i <= 5; i++) {
+                document.getElementById('exercise' + i).classList.remove('active');
+            }
+            
+            // Show selected exercise
+            document.getElementById('exercise' + num).classList.add('active');
+            
+            // Update button states
+            const buttons = document.querySelectorAll('.exercise-btn');
+            buttons.forEach((btn, index) => {
+                if (index + 1 === num) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            // Draw the appropriate Venn diagram
+            switch(num) {
+                case 1: drawVenn1(); break;
+                case 2: drawVenn2(); break;
+                case 3: drawVenn3(); break;
+                case 4: break; // Custom, drawn on button click
+                case 5: drawVenn5(); break;
+            }
+        }
+        
+        // Initialize
+        window.onload = function() {
+            drawVenn1();
+        };
+    </script>
+</body>
+</html>
